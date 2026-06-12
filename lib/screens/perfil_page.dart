@@ -1,132 +1,168 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 class PerfilPage extends StatelessWidget {
   const PerfilPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1565C0),
-        foregroundColor: Colors.white,
-        title: const Text('Mi Perfil'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            // Foto de perfil
-            const SizedBox(height: 20),
-            const CircleAvatar(
-              radius: 55,
-              backgroundColor: Color(0xFF1565C0),
-              child: Icon(Icons.person, size: 65, color: Colors.white),
-            ),
-            const SizedBox(height: 16),
-            const Text(
-              'Administrador General',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-            ),
-            const Text(
-              'admin@escuela.edu',
-              style: TextStyle(color: Colors.grey),
-            ),
-            const SizedBox(height: 24),
+    return CupertinoPageScaffold(
+      navigationBar: const CupertinoNavigationBar(middle: Text('Mi Perfil')),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
 
-            // Card con la info del perfil
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 3,
-              child: Column(
-                children: [
-                  _infoTile(Icons.badge, 'Nombre completo', 'Juan Mendoza Calderon'),
-                  const Divider(height: 1),
-                  _infoTile(Icons.email, 'Email', 'juan.admin@escuela.edu'),
-                  const Divider(height: 1),
-                  _infoTile(Icons.phone, 'Teléfono', '+51 987 654 321'),
-                  const Divider(height: 1),
-                  _infoTile(Icons.work, 'Cargo', 'Administrador'),
-                  const Divider(height: 1),
-                  _infoTile(
-                    Icons.calendar_today,
-                    'Miembro desde',
-                    'Enero 2024',
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 20),
-
-            // Card estadísticas
-            Card(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              elevation: 3,
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'Estadísticas',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: [
-                        _statBox('Alumnos', '3', Colors.blue),
-                        _statBox('Cursos', '5', Colors.green),
-                        _statBox('Reportes', '12', Colors.orange),
-                      ],
-                    ),
-                  ],
+              Container(
+                width: 110,
+                height: 110,
+                decoration: const BoxDecoration(
+                  color: CupertinoColors.activeBlue,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  CupertinoIcons.person_fill,
+                  color: CupertinoColors.white,
+                  size: 60,
                 ),
               ),
+
+              const SizedBox(height: 15),
+
+              const Text(
+                'Administrador General',
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+              ),
+
+              const SizedBox(height: 5),
+
+              const Text(
+                'admin@escuela.edu',
+                style: TextStyle(color: CupertinoColors.systemGrey),
+              ),
+
+              const SizedBox(height: 30),
+
+              _infoCard(),
+
+              const SizedBox(height: 20),
+
+              _estadisticasCard(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _infoCard() {
+    return Container(
+      decoration: BoxDecoration(
+        color: CupertinoColors.systemGrey6,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          _item(
+            CupertinoIcons.person,
+            'Nombre Completo',
+            'Juan Mendoza Calderon',
+          ),
+          _divider(),
+          _item(CupertinoIcons.mail, 'Email', 'juan.admin@escuela.edu'),
+          _divider(),
+          _item(CupertinoIcons.phone, 'Teléfono', '+51 987 654 321'),
+          _divider(),
+          _item(CupertinoIcons.briefcase, 'Cargo', 'Administrador'),
+          _divider(),
+          _item(CupertinoIcons.calendar, 'Miembro desde', 'Enero 2024'),
+        ],
+      ),
+    );
+  }
+
+  Widget _estadisticasCard() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: CupertinoColors.systemGrey6,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        children: [
+          const Text(
+            'Estadísticas',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          ),
+
+          const SizedBox(height: 20),
+
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _stat('3', 'Alumnos'),
+              _stat('5', 'Cursos'),
+              _stat('12', 'Reportes'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _item(IconData icon, String titulo, String valor) {
+    return Padding(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          Icon(icon, color: CupertinoColors.activeBlue),
+
+          const SizedBox(width: 12),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  titulo,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: CupertinoColors.systemGrey,
+                  ),
+                ),
+                Text(
+                  valor,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
 
-  Widget _infoTile(IconData icono, String label, String valor) {
-    return ListTile(
-      leading: Icon(icono, color: const Color(0xFF1565C0)),
-      title: Text(
-        label,
-        style: const TextStyle(fontSize: 12, color: Colors.grey),
-      ),
-      subtitle: Text(
-        valor,
-        style: const TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w500,
-          color: Colors.black87,
-        ),
-      ),
-    );
-  }
-
-  Widget _statBox(String label, String valor, Color color) {
+  Widget _stat(String valor, String texto) {
     return Column(
       children: [
         Text(
           valor,
-          style: TextStyle(
+          style: const TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: color,
+            color: CupertinoColors.activeBlue,
           ),
         ),
-        Text(label, style: const TextStyle(color: Colors.grey, fontSize: 13)),
+        Text(texto, style: const TextStyle(color: CupertinoColors.systemGrey)),
       ],
     );
+  }
+
+  Widget _divider() {
+    return Container(height: 0.5, color: CupertinoColors.systemGrey4);
   }
 }

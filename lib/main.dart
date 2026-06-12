@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
+
 import 'screens/login_page.dart';
 import 'screens/home_page.dart';
 import 'screens/perfil_page.dart';
@@ -15,16 +16,17 @@ class EscuelaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'EscuelaApp',
+    return CupertinoApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF1565C0)),
-        useMaterial3: true,
+      title: 'EscuelaApp',
+      theme: const CupertinoThemeData(
+        primaryColor: CupertinoColors.activeBlue,
+        brightness: Brightness.light,
       ),
-      initialRoute: '/login',
+
+      home: const LoginPage(),
+
       routes: {
-        '/login': (context) => const LoginPage(),
         '/home': (context) => const HomePage(),
         '/perfil': (context) => const PerfilPage(),
         '/registrar': (context) => const RegistrarAlumnoPage(),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 import '../data.dart';
 import '../models/alumno.dart';
 
@@ -13,6 +13,7 @@ class _RegistrarAlumnoPageState extends State<RegistrarAlumnoPage> {
   final _nombreCtrl = TextEditingController();
   final _apellidoCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
+
   String _gradoSeleccionado = '1ro Primaria';
 
   final List<String> _grados = [
@@ -35,19 +36,24 @@ class _RegistrarAlumnoPageState extends State<RegistrarAlumnoPage> {
     final email = _emailCtrl.text.trim();
 
     if (nombre.isEmpty || apellido.isEmpty || email.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Por favor completa todos los campos.'),
-          backgroundColor: Colors.red,
+      showCupertinoDialog(
+        context: context,
+        builder: (_) => const CupertinoAlertDialog(
+          title: Text('Error'),
+          content: Text('Completa todos los campos'),
         ),
       );
+
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) Navigator.pop(context);
+      });
+
       return;
     }
 
-    // Generar código automático
     final codigo = 'A${(listaAlumnos.length + 1).toString().padLeft(3, '0')}';
 
-    final nuevo = Alumno(
+    final alumno = Alumno(
       nombre: nombre,
       apellido: apellido,
       email: email,
@@ -55,22 +61,70 @@ class _RegistrarAlumnoPageState extends State<RegistrarAlumnoPage> {
       codigo: codigo,
     );
 
-    listaAlumnos.add(nuevo);
+    listaAlumnos.add(alumno);
 
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          'Alumno "${nuevo.nombreCompleto}" registrado con éxito 🎉',
-        ),
-        backgroundColor: Colors.green,
+    showCupertinoDialog(
+      context: context,
+      builder: (_) => CupertinoAlertDialog(
+        title: const Text('Éxito'),
+        content: Text('${alumno.nombreCompleto} registrado correctamente'),
+        actions: [
+          CupertinoDialogAction(
+            child: const Text('Aceptar'),
+            onPressed: () {
+              Navigator.pop(context);
+            },
+          ),
+        ],
       ),
     );
 
-    // Limpiar formulario
     _nombreCtrl.clear();
     _apellidoCtrl.clear();
     _emailCtrl.clear();
-    setState(() => _gradoSeleccionado = '1ro Primaria');
+
+    setState(() {
+      _gradoSeleccionado = '1ro Primaria';
+    });
+  }
+
+  void _mostrarSelectorGrado() {
+    int indiceSeleccionado = _grados.indexOf(_gradoSeleccionado);
+
+    showCupertinoModalPopup(
+      context: context,
+      builder: (_) => Container(
+        height: 300,
+        color: CupertinoColors.systemBackground,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 250,
+              child: CupertinoPicker(
+                itemExtent: 40,
+                scrollController: FixedExtentScrollController(
+                  initialItem: indiceSeleccionado,
+                ),
+                onSelectedItemChanged: (index) {
+                  setState(() {
+                    _gradoSeleccionado = _grados[index];
+                  });
+                },
+                children: _grados
+                    .map((grado) => Center(child: Text(grado)))
+                    .toList(),
+              ),
+            ),
+            CupertinoButton(
+              child: const Text('Aceptar'),
+              onPressed: () {
+                Navigator.pop(context);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -81,130 +135,71 @@ class _RegistrarAlumnoPageState extends State<RegistrarAlumnoPage> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: const Color(0xFF1565C0),
-        foregroundColor: Colors.white,
-        title: const Text('Registrar Alumno'),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // Encabezado
-            Card(
-              color: Colors.green.shade50,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
-                  children: [
-                    const Icon(Icons.person_add, color: Colors.green, size: 32),
-                    const SizedBox(width: 12),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Nuevo Alumno',
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 16,
-                          ),
-                        ),
-                        Text(
-                          'Completa el formulario y guarda',
-                          style: TextStyle(
-                            color: Colors.grey.shade600,
-                            fontSize: 13,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(height: 24),
-
-            // Formulario
-            _buildCampo(
-              controller: _nombreCtrl,
-              label: 'Nombre',
-              icono: Icons.person_outline,
-            ),
-            const SizedBox(height: 16),
-            _buildCampo(
-              controller: _apellidoCtrl,
-              label: 'Apellido',
-              icono: Icons.person_outline,
-            ),
-            const SizedBox(height: 16),
-            _buildCampo(
-              controller: _emailCtrl,
-              label: 'Email',
-              icono: Icons.email_outlined,
-              tipo: TextInputType.emailAddress,
-            ),
-            const SizedBox(height: 16),
-
-            // Selector de grado
-            DropdownButtonFormField<String>(
-              value: _gradoSeleccionado,
-              decoration: InputDecoration(
-                labelText: 'Grado',
-                prefixIcon: const Icon(Icons.school_outlined),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              items: _grados
-                  .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                  .toList(),
-              onChanged: (val) => setState(() => _gradoSeleccionado = val!),
-            ),
-            const SizedBox(height: 30),
-
-            // Botón guardar
-            ElevatedButton.icon(
-              onPressed: _registrar,
-              icon: const Icon(Icons.save),
-              label: const Text(
-                'GUARDAR ALUMNO',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+  Widget campo({
+    required TextEditingController controller,
+    required String placeholder,
+  }) {
+    return CupertinoTextField(
+      controller: controller,
+      placeholder: placeholder,
+      padding: const EdgeInsets.all(14),
     );
   }
 
-  Widget _buildCampo({
-    required TextEditingController controller,
-    required String label,
-    required IconData icono,
-    TextInputType tipo = TextInputType.text,
-  }) {
-    return TextField(
-      controller: controller,
-      keyboardType: tipo,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: Icon(icono),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+  @override
+  Widget build(BuildContext context) {
+    return CupertinoPageScaffold(
+      navigationBar: const CupertinoNavigationBar(
+        middle: Text('Registrar Alumno'),
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+
+              const Icon(
+                CupertinoIcons.person_add,
+                size: 80,
+                color: CupertinoColors.activeGreen,
+              ),
+
+              const SizedBox(height: 20),
+
+              campo(controller: _nombreCtrl, placeholder: 'Nombre'),
+
+              const SizedBox(height: 15),
+
+              campo(controller: _apellidoCtrl, placeholder: 'Apellido'),
+
+              const SizedBox(height: 15),
+
+              campo(controller: _emailCtrl, placeholder: 'Correo electrónico'),
+
+              const SizedBox(height: 20),
+
+              CupertinoButton(
+                color: CupertinoColors.systemGrey5,
+                onPressed: _mostrarSelectorGrado,
+                child: Text(
+                  _gradoSeleccionado,
+                  style: const TextStyle(color: CupertinoColors.black),
+                ),
+              ),
+
+              const SizedBox(height: 30),
+
+              SizedBox(
+                width: double.infinity,
+                child: CupertinoButton.filled(
+                  onPressed: _registrar,
+                  child: const Text('GUARDAR ALUMNO'),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
